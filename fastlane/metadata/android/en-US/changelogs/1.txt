@@ -1,0 +1,5 @@
+- Initial v1.0.0 standalone Wear OS release
+- Traditional Wear OS Messages inbox, Contacts picker, and clean bubble threads for Group & 1-on-1 DMs
+- Direct Heltec V4 (0.4.1-mesh) & RNode BLE auto-connect with clean OffGrid Radio handoff
+- Native Wear OS Tile with unread count, Town Channel button, and top 2 pinned contacts
+- Built-in Demo Mode with sample contacts and live interactive replies

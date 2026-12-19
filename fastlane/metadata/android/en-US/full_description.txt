@@ -1,0 +1,9 @@
+OffGrid Messages brings a familiar, ultra-clean Messages experience to Wear OS 3/4/5 smartwatches (Galaxy Watch 4/5/6/7, Pixel Watch) over local off-grid LoRa radio — with zero phone, zero internet, and zero cell service required.
+
+Features:
+- Traditional Wear OS Messages inbox with Start chat, circular monogram avatars, unread badges, and classic outgoing blue / incoming charcoal chat bubbles.
+- Saved contacts, pinned favorites, 1-on-1 Direct Message threads, Town Channel group chat, and 1-tap Nearby contact discovery chips.
+- Fast wrist messaging with voice dictation, full keyboard support, and 1-tap Smart Reply pills (OK, On my way!, Yes, Here, Call me, Check in, Need help).
+- Direct BLE auto-connect for Heltec WiFi LoRa 32 V4 (0.4.1-mesh / Croton Mesh) & RNode radios, clean handoff to OffGrid Radio Manager, native Wear OS Tile, optional background alert service, and built-in Demo Mode.
+
+Zero INTERNET permission, zero Location on Wear OS 3.5+, zero trackers, 100% open-source.

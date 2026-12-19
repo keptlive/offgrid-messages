@@ -1,0 +1,28 @@
+Categories:
+  - Connectivity
+  - SMS & Call
+License: MIT
+AuthorName: keptlive
+SourceCode: https://github.com/keptlive/offgrid-messages
+IssueTracker: https://github.com/keptlive/offgrid-messages/issues
+Changelog: https://github.com/keptlive/offgrid-messages/releases
+
+AutoName: OffGrid Messages
+
+RepoType: git
+Repo: https://github.com/keptlive/offgrid-messages.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    output: build/offgrid-messages-1.0.0.apk
+    prebuild:
+      - ./scripts/fetch-wear-libs.sh
+    build:
+      - ./build-apk.sh
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OffGrid Messages</string>
+    <string name="tile_label">OffGrid Messages</string>
+    <string name="tile_description">Quick access to off-grid Town Channel and pinned LoRa contacts</string>
+</resources>
