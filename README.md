@@ -19,22 +19,20 @@ Connects directly from a Galaxy Watch or Pixel Watch to a **Heltec WiFi LoRa 32 
 
 ```bash
 # 1. Run pure-Java host JVM unit tests (LoraKissCodec + MessageStore)
-mkdir -p /tmp/ogm-test
-javac -d /tmp/ogm-test \
-  src/com/iwearlink/messages/LoraKissCodec.java \
-  src/com/iwearlink/messages/MessageStore.java \
-  tests/OffGridMessagesTest.java
-java -cp /tmp/ogm-test OffGridMessagesTest
+./scripts/run-tests.sh
 
 # 2. Render Play Store 512x512 icon & Wear OS Tile preview
 python3 scripts/render-assets.py
 
 # 3. Build signed standalone Wear OS APK
-./build-apk.sh
+KEYSTORE=/path/to/upload.keystore KEY_PASS=... ./build-apk.sh
 
 # 4. Build & validate Google Play Android App Bundle (.aab)
-./build-aab.sh
+KEYSTORE=/path/to/upload.keystore KEY_PASS=... ./build-aab.sh
 ```
+
+`KEYSTORE` and `KEY_PASS` are required; `KEY_ALIAS` defaults to `offgrid-msg-upload`. The scripts never create a key.
+`UNSIGNED=1 ./build-apk.sh` builds without one.
 
 ## Cross-App Handoff Contract
 

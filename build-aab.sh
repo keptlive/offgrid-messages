@@ -7,10 +7,17 @@ SDK_DIR=${ANDROID_SDK_DIR:-$HOME/android-sdk}
 ANDROID_JAR=${ANDROID_JAR:-$SDK_DIR/android-35/android.jar}
 AAPT_ANDROID_JAR=${AAPT_ANDROID_JAR:-$SDK_DIR/android-34/android.jar}
 D8_JAR=${D8_JAR:-$SDK_DIR/android-15/lib/d8.jar}
-BUNDLETOOL_JAR=${BUNDLETOOL_JAR:-/root/.cache/iwear-link/bundletool-all.jar}
-KEYSTORE=${KEYSTORE:-/root/.android/offgrid-messages-upload.keystore}
+BUNDLETOOL_JAR=${BUNDLETOOL_JAR:-$HOME/.cache/iwear-link/bundletool-all.jar}
 KEY_ALIAS=${KEY_ALIAS:-offgrid-msg-upload}
-KEY_PASS=${KEY_PASS:-offgridmsg}
+
+# Signing. UNSIGNED=1 builds without a key (CI, F-Droid). Otherwise KEYSTORE and KEY_PASS must be set.
+UNSIGNED=${UNSIGNED:-0}
+if [ "$UNSIGNED" != 1 ]; then
+    : "${KEYSTORE:?set KEYSTORE to the upload keystore file, or UNSIGNED=1}"
+    : "${KEY_PASS:?set KEY_PASS to the keystore password, or UNSIGNED=1}"
+    [ -f "$KEYSTORE" ] || { echo "ERROR: keystore not found: $KEYSTORE" >&2; exit 1; }
+    export KEY_PASS
+fi
 STAGE_DIR=${STAGE_DIR:-/sdcard/Download/OffGridMessages}
 
 if [ ! -f "$BUNDLETOOL_JAR" ]; then
@@ -79,30 +86,29 @@ java -jar "$BUNDLETOOL_JAR" build-bundle \
     --output="$OUT"
 
 # 5. Sign .aab with Play upload keystore
-if [ ! -f "$KEYSTORE" ]; then
-    mkdir -p "$(dirname "$KEYSTORE")"
-    keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
-        -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-        -dname "CN=OffGrid Messages, O=iWear Studio" >/dev/null 2>&1
-    echo "Created release upload keystore at $KEYSTORE (BACK THIS FILE UP FOR GOOGLE PLAY!)"
+if [ "$UNSIGNED" != 1 ]; then
+    jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+        -keystore "$KEYSTORE" -storepass:env KEY_PASS -keypass:env KEY_PASS \
+        "$OUT" "$KEY_ALIAS" >/dev/null
+    jarsigner -verify "$OUT" >/dev/null
 fi
-
-jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-    -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
-    "$OUT" "$KEY_ALIAS" >/dev/null
 
 # 6. Validate bundle integrity + universal APK buildability with bundletool
 java -jar "$BUNDLETOOL_JAR" validate --bundle="$OUT"
 rm -f "$B/universal.apks"
+SIGN_ARGS=()
+if [ "$UNSIGNED" != 1 ]; then
+    KEY_PASS_FILE=$(mktemp)
+    trap 'rm -f "$KEY_PASS_FILE"' EXIT
+    printf '%s' "$KEY_PASS" > "$KEY_PASS_FILE"
+    SIGN_ARGS=(--ks="$KEYSTORE" --ks-key-alias="$KEY_ALIAS" --ks-pass="file:$KEY_PASS_FILE" --key-pass="file:$KEY_PASS_FILE")
+fi
 java -jar "$BUNDLETOOL_JAR" build-apks \
     --bundle="$OUT" \
     --output="$B/universal.apks" \
     --mode=universal \
-    --aapt2=/usr/bin/aapt2 \
-    --ks="$KEYSTORE" \
-    --ks-pass="pass:$KEY_PASS" \
-    --ks-key-alias="$KEY_ALIAS" \
-    --key-pass="pass:$KEY_PASS"
+    --aapt2="$(command -v aapt2)" \
+    "${SIGN_ARGS[@]}"
 
 if [ -d "$(dirname "$STAGE_DIR")" ]; then
     mkdir -p "$STAGE_DIR"

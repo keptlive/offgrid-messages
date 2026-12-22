@@ -28,7 +28,7 @@
 
 1. **Form Factor & Bundle:**
    - Enable **Wear OS** form factor in Google Play Console.
-   - Upload `build/offgrid-messages-1.0.0-release.aab` (signed with `/root/.android/offgrid-messages-upload.keystore` — back this keystore up securely!).
+   - Upload `build/offgrid-messages-1.0.0-release.aab` (signed with the upload keystore; keep the same upload key for every release and back it up).
 2. **Data Safety Form:**
    - "Does your app collect or share any of the required user data types?" → **No** (no `INTERNET` permission, no accounts, no analytics, all contacts & chats stored locally on-watch).
 3. **Foreground Service Declaration (`connectedDevice`):**

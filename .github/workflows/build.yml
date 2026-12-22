@@ -1,0 +1,46 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TOOLS: "35.0.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK paths
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "platforms;android-34" "build-tools;$BUILD_TOOLS" >/dev/null
+          echo "ANDROID_SDK_DIR=$ANDROID_HOME/platforms" >> "$GITHUB_ENV"
+          echo "D8_JAR=$ANDROID_HOME/build-tools/$BUILD_TOOLS/lib/d8.jar" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/build-tools/$BUILD_TOOLS" >> "$GITHUB_PATH"
+      - name: Fetch Jetpack Wear libraries
+        run: ./scripts/fetch-wear-libs.sh
+      - name: Tests
+        run: ./scripts/run-tests.sh
+      - name: Render icon and tile preview
+        run: |
+          python3 scripts/render-assets.py
+      - name: Builds refuse to run without a signing key
+        run: ./scripts/check-signing.sh
+      - name: Build unsigned APK and AAB
+        run: |
+          UNSIGNED=1 ./build-apk.sh
+          UNSIGNED=1 ./build-aab.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offgrid-messages-unsigned
+          path: |
+            build/*.apk
+            build/*.aab
